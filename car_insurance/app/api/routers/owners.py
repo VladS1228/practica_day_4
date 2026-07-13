@@ -13,6 +13,7 @@ from app.api.schemas.pagination_schemas import PaginatedResponse
 from app.services.owner_service import OwnerService
 from app.utils.enums.driver_license_category import DriverLicenseCategory
 
+
 owners_router = APIRouter(
     prefix="/api/owners",
     tags=["Owners"],
