@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-
+from enum import Enum
 from sqlalchemy import (
     CheckConstraint,
     Date,
@@ -18,6 +18,11 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from app.utils.enums.car_category import CarCategory
 from app.utils.enums.driver_license_category import DriverLicenseCategory
+
+
+class PolicyStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    EXPIRED = "EXPIRED"
 
 
 class Base(DeclarativeBase):
@@ -136,5 +141,71 @@ class Car(Base):
     )
 
     owner: Mapped["Owner"] = relationship(back_populates="cars")
-    
+    policies: Mapped[list["Policy"]] = relationship(
+        back_populates="car",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+class Policy(Base):
+        __tablename__ = "insurance_policies"
+        __table_args__ = (
+            CheckConstraint(
+                "length(provider) BETWEEN 1 AND 255 "
+                "AND provider ~ '^[A-Za-z0-9]+( [A-Za-z0-9]+)*$'",
+                name="ck_policies_provider_format",
+            ).ddl_if(dialect="postgresql"),
+            CheckConstraint(
+                "end_date >= start_date",
+                name="ck_policies_date_range",
+            ).ddl_if(dialect="postgresql"),
+            CheckConstraint(
+                "paid_amount >= 0",
+                name="ck_policies_paid_amount_positive",
+            ).ddl_if(dialect="postgresql"),
+        )
+
+        id: Mapped[uuid.UUID] = mapped_column(
+            Uuid,
+            primary_key=True,
+            default=uuid.uuid4,
+        )
+
+        provider: Mapped[str] = mapped_column(
+            String(255),
+            nullable=False,
+        )
+
+        start_date: Mapped[date] = mapped_column(
+            Date,
+            nullable=False,
+        )
+
+        end_date: Mapped[date] = mapped_column(
+            Date,
+            nullable=False,
+        )
+
+        paid_amount: Mapped[Decimal] = mapped_column(
+            Numeric(10, 2),
+            nullable=False,
+        )
+        status: Mapped[PolicyStatus] = mapped_column(
+            SqlEnum(
+                PolicyStatus,
+                values_callable=lambda enum: [item.value for item in enum],
+                native_enum=False,
+                create_constraint=True,
+            ),
+            nullable=False,
+            default=PolicyStatus.ACTIVE,
+        )
+        car_id: Mapped[uuid.UUID] = mapped_column(
+            Uuid,
+            ForeignKey("cars.id", ondelete="CASCADE"),
+            nullable=False,
+        )
+
+        car: Mapped["Car"] = relationship(back_populates="policies")
+
         # TO DO: Add needed relationships

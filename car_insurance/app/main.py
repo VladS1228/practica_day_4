@@ -6,6 +6,7 @@ from app.api.routers.owners import owners_router
 from app.exceptions.register_handlers import register_custom_exception_handlers
 from app.middleware.pagination import PaginationMiddleware
 from app.utils.logging import configure_logging
+from app.api.routers.policies import policies_router
 
 app = FastAPI(
     title="Insurance API",
@@ -18,3 +19,5 @@ app.include_router(licenses_router)
 app.include_router(owners_router)
 app.include_router(cars_router)
 register_custom_exception_handlers(app)
+
+app.include_router(policies_router)
