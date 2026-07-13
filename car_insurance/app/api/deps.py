@@ -7,6 +7,7 @@ from app.repositories.owner_repository.sqlalchemy_owner_repository import SqlAlc
 from app.repositories.car_repository.sqlalchemy_car_repository import SqlAlchemyCarRepository
 from app.services.car_service import CarService
 from app.services.claim_service import ClaimService
+from app.services.history_service import HistoryService
 from app.services.owner_service import OwnerService
 from app.repositories.policy_repository.sqlalchemy_policy_repository import (
     SqlAlchemyPolicyRepository,
@@ -45,4 +46,13 @@ def get_claim_service(
     return ClaimService(
         claim_repository,
         car_repository,
+    )
+
+def get_history_service(
+    db: Session = Depends(get_db),
+):
+    return HistoryService(
+        car_repository=SqlAlchemyCarRepository(db),
+        policy_repository=SqlAlchemyPolicyRepository(db),
+        claim_repository=SqlAlchemyClaimRepository(db),
     )

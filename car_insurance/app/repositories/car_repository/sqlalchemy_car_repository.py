@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from app.exceptions.car_exceptions import CarNotFoundError
 from sqlalchemy import select,func
 from sqlalchemy.sql import Select
 from sqlalchemy.orm import Session, joinedload
@@ -37,7 +38,7 @@ class SqlAlchemyCarRepository(PaginationRepositoryMixin, CarRepository):
         car = self.db.scalar(statement)
 
         if not car:
-            raise ValueError(f"Car with id {car_id} not found")
+            raise CarNotFoundError(car_id)
 
         return car
 

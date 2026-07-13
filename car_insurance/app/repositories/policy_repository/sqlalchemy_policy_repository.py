@@ -34,3 +34,15 @@ class SqlAlchemyPolicyRepository(PolicyRepository):
         )
 
         return self.db.scalar(statement) is not None
+
+    def get_by_car_id(
+            self,
+            car_id: UUID,
+    ) -> list[Policy]:
+        statement = (
+            select(Policy)
+            .where(Policy.car_id == car_id)
+            .order_by(Policy.start_date)
+        )
+
+        return list(self.db.scalars(statement).all())

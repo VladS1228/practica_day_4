@@ -2,14 +2,16 @@ from uuid import UUID
 
 from datetime import date
 from fastapi import APIRouter, Depends, Query, status
-from app.api.deps import get_car_service, get_policy_service, get_claim_service
+from app.api.deps import get_car_service, get_policy_service, get_claim_service, get_history_service
 from app.api.responses import error_responses
 from app.api.schemas.car_schemas import CarResponseSchema
 from app.api.schemas.claim_schemas import ClaimResponse, ClaimCreate
+from app.api.schemas.history_schemas import CarHistoryResponse
 from app.api.schemas.pagination_schemas import PaginatedResponse
 from app.api.schemas.policy_schemas import InsuranceValidityResponse
 from app.services.car_service import CarService
 from app.services.claim_service import ClaimService
+from app.services.history_service import HistoryService
 from app.services.policy_service import PolicyService
 from app.utils.enums.car_category import CarCategory
 
@@ -83,3 +85,13 @@ def create_claim(
         car_id,
         claim_data,
     )
+
+@cars_router.get(
+    "/{car_id}/history",
+    response_model=list[CarHistoryResponse],
+)
+def get_car_history(
+    car_id: UUID,
+    history_service: HistoryService = Depends(get_history_service),
+):
+    return history_service.get_history(car_id)

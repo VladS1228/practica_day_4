@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from app.exceptions.policy_exceptions import PolicyValidationError
-
+from app.utils.date_validator import DateValidator
 
 _PROVIDER_PATTERN = re.compile(r"^(?=.{1,255}$)[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$")
 
@@ -48,10 +48,32 @@ class PolicyCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_dates(self) -> "PolicyCreate":
-        if self.end_date < self.start_date:
-            raise PolicyValidationError(
+
+        DateValidator.ensure_date_year_between(
+            self.start_date,
+            DateValidator.MIN_YEAR,
+            DateValidator.MAX_POLICY_YEAR,
+            PolicyValidationError(
+                "Start date year must be between 1900 and 2100"
+            ),
+        )
+
+        DateValidator.ensure_date_year_between(
+            self.end_date,
+            DateValidator.MIN_YEAR,
+            DateValidator.MAX_POLICY_YEAR,
+            PolicyValidationError(
+                "End date year must be between 1900 and 2100"
+            ),
+        )
+
+        DateValidator.ensure_end_date_not_before_start_date(
+            self.start_date,
+            self.end_date,
+            PolicyValidationError(
                 "End date must be the same as or after start date"
-            )
+            ),
+        )
 
         return self
 
@@ -72,9 +94,14 @@ class InsuranceValidityQuery(BaseModel):
 
     @field_validator("date")
     @classmethod
-    def validate_date(cls, value: date):
-        if value.year < 1900 or value.year > 2100:
-            raise PolicyValidationError(
+    def validate_date(cls, value: date) -> date:
+        DateValidator.ensure_date_year_between(
+            value,
+            DateValidator.MIN_YEAR,
+            DateValidator.MAX_POLICY_YEAR,
+            PolicyValidationError(
                 "Date year must be between 1900 and 2100"
-            )
+            ),
+        )
+
         return value
