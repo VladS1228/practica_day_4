@@ -1,11 +1,16 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
-from app.api.deps import get_car_service
+from datetime import date
+from fastapi import APIRouter, Depends, Query, status
+from app.api.deps import get_car_service, get_policy_service, get_claim_service
 from app.api.responses import error_responses
 from app.api.schemas.car_schemas import CarResponseSchema
+from app.api.schemas.claim_schemas import ClaimResponse, ClaimCreate
 from app.api.schemas.pagination_schemas import PaginatedResponse
+from app.api.schemas.policy_schemas import InsuranceValidityResponse
 from app.services.car_service import CarService
+from app.services.claim_service import ClaimService
+from app.services.policy_service import PolicyService
 from app.utils.enums.car_category import CarCategory
 
 cars_router = APIRouter(prefix="/api/cars", tags=["Cars"])
@@ -39,14 +44,42 @@ def get_cars(
         owner_id=owner_id,
     )
 
+# @cars_router.get(
+#     "/cars-categories",
+#     response_model=list[str],
+#     summary="Get car categories",
+#     description="Return all cars with their current owner information.",
+#     responses=error_responses(500),
+# )
+# def get_car_categories(
+#     car_service: CarService = Depends(get_car_service),
+# ) -> list[str]:
+#     return car_service.get_categories()
 @cars_router.get(
-    "/cars-categories",
-    response_model=list[str],
-    summary="Get car categories",
-    description="Return all cars with their current owner information.",
-    responses=error_responses(500),
+    "/{car_id}/insurance-valid",
+    response_model=InsuranceValidityResponse,
 )
-def get_car_categories(
-    car_service: CarService = Depends(get_car_service),
-) -> list[str]:
-    return car_service.get_categories()
+def check_insurance_validity(
+    car_id: UUID,
+    date: date = Query(...),
+    policy_service: PolicyService = Depends(get_policy_service),
+):
+    return policy_service.check_insurance_validity(
+        car_id,
+        date,
+    )
+
+@cars_router.post(
+    "/{car_id}/claims",
+    response_model=ClaimResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_claim(
+    car_id: UUID,
+    claim_data: ClaimCreate,
+    claim_service: ClaimService = Depends(get_claim_service),
+):
+    return claim_service.create_claim(
+        car_id,
+        claim_data,
+    )

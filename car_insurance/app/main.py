@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.routers.cars import cars_router
+from app.api.routers.health import health_router
 from app.api.routers.licenses import licenses_router
 from app.api.routers.owners import owners_router
 from app.exceptions.register_handlers import register_custom_exception_handlers
@@ -14,10 +15,12 @@ app = FastAPI(
 )
 configure_logging()
 app.add_middleware(PaginationMiddleware)
-
+app.include_router(health_router)
 app.include_router(licenses_router)
 app.include_router(owners_router)
 app.include_router(cars_router)
 register_custom_exception_handlers(app)
 
 app.include_router(policies_router)
+
+

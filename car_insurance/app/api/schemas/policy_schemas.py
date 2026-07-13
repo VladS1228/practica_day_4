@@ -10,15 +10,18 @@ from app.exceptions.policy_exceptions import PolicyValidationError
 
 _PROVIDER_PATTERN = re.compile(r"^(?=.{1,255}$)[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$")
 
+class InsuranceValidityResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    car_id: UUID
+    date: date
+    valid: bool
 
 class PolicyCreate(BaseModel):
-    id: UUID
-    car_id: UUID
     provider: str
     start_date: date
     end_date: date
     paid_amount: Decimal
-    status: str
 
     @field_validator("provider")
     @classmethod
@@ -63,3 +66,15 @@ class PolicyResponse(BaseModel):
     paid_amount: Decimal
     car_id: UUID
     status: str
+
+class InsuranceValidityQuery(BaseModel):
+    date: date
+
+    @field_validator("date")
+    @classmethod
+    def validate_date(cls, value: date):
+        if value.year < 1900 or value.year > 2100:
+            raise PolicyValidationError(
+                "Date year must be between 1900 and 2100"
+            )
+        return value

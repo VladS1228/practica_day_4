@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from app.api.schemas.policy_schemas import PolicyCreate
+from datetime import date
+from app.api.schemas.policy_schemas import PolicyCreate, InsuranceValidityResponse
 from app.db.models import Policy
 from app.repositories.car_repository.base import CarRepository
 from app.repositories.policy_repository.base import PolicyRepository
@@ -32,3 +33,21 @@ class PolicyService:
         )
 
         return self.policy_repository.create_policy(policy)
+
+    def check_insurance_validity(
+            self,
+            car_id: UUID,
+            date: date,
+    ) -> InsuranceValidityResponse:
+        self.car_repository.get_car_by_id(car_id)
+
+        valid = self.policy_repository.has_valid_policy(
+            car_id,
+            date,
+        )
+
+        return InsuranceValidityResponse(
+            car_id=car_id,
+            date=date,
+            valid=valid,
+        )

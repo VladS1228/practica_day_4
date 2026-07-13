@@ -1,5 +1,9 @@
+from uuid import UUID
+
 from sqlalchemy.orm import Session
 
+from datetime import date
+from sqlalchemy import select
 from app.db.models import Policy
 from app.repositories.policy_repository.base import PolicyRepository
 
@@ -14,3 +18,19 @@ class SqlAlchemyPolicyRepository(PolicyRepository):
         self.db.refresh(policy)
 
         return policy
+
+    def has_valid_policy(
+            self,
+            car_id: UUID,
+            date: date,
+    ) -> bool:
+        statement = (
+            select(Policy)
+            .where(
+                Policy.car_id == car_id,
+                Policy.start_date <= date,
+                Policy.end_date >= date,
+            )
+        )
+
+        return self.db.scalar(statement) is not None

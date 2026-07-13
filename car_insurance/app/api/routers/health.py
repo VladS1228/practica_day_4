@@ -4,7 +4,7 @@ from pydantic import BaseModel
 class HealthResponse(BaseModel):
     status: str
 
-health_router = APIRouter(prefix="/health", tags=["health"])
+health_router = APIRouter(prefix="/health", tags=["Health"])
 
 @health_router.get(
     "",

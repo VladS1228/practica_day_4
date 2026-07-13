@@ -2,9 +2,11 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
+from app.repositories.claim_repository.sqlalchemy_claim_repository import SqlAlchemyClaimRepository
 from app.repositories.owner_repository.sqlalchemy_owner_repository import SqlAlchemyOwnerRepository
 from app.repositories.car_repository.sqlalchemy_car_repository import SqlAlchemyCarRepository
 from app.services.car_service import CarService
+from app.services.claim_service import ClaimService
 from app.services.owner_service import OwnerService
 from app.repositories.policy_repository.sqlalchemy_policy_repository import (
     SqlAlchemyPolicyRepository,
@@ -32,4 +34,15 @@ def get_policy_service(
     return PolicyService(
         policy_repository=policy_repository,
         car_repository=car_repository,
+    )
+
+def get_claim_service(
+    db: Session = Depends(get_db),
+):
+    claim_repository = SqlAlchemyClaimRepository(db)
+    car_repository = SqlAlchemyCarRepository(db)
+
+    return ClaimService(
+        claim_repository,
+        car_repository,
     )
