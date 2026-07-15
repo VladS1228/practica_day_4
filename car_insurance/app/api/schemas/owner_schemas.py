@@ -65,11 +65,12 @@ class OwnerCreate(BaseModel):
             self.birthdate,
             OwnerValidationError("Birthdate cannot be in the future"),
         )
-        DateValidator.ensure_date_year_at_least(
+        DateValidator.ensure_date_year_between(
             self.birthdate,
             DateValidator.MIN_YEAR,
+            DateValidator.MAX_POLICY_YEAR,
             OwnerValidationError(
-                "Birthdate year must be greater than or equal to 1900"
+                "Birthdate year must be between 1900 and 2100"
             ),
         )
         DateValidator.ensure_year_between(

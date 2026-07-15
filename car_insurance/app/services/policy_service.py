@@ -7,6 +7,11 @@ from app.repositories.car_repository.base import CarRepository
 from app.repositories.policy_repository.base import PolicyRepository
 from app.db.models import PolicyStatus
 
+
+class PolicyNotFoundError:
+    pass
+
+
 class PolicyService:
     def __init__(
         self,
@@ -51,3 +56,36 @@ class PolicyService:
             date=date,
             valid=valid,
         )
+
+    def get_policies(
+            self,
+            page: int,
+            per_page: int,
+            car_id: UUID | None = None,
+            provider: str | None = None,
+            start_date: date | None = None,
+            end_date: date | None = None,
+            status: str | None = None,
+    ):
+        return self.policy_repository.get_policies(
+            page=page,
+            per_page=per_page,
+            car_id=car_id,
+            provider=provider,
+            start_date=start_date,
+            end_date=end_date,
+            status=status,
+        )
+
+    def get_active_policy(
+            self,
+            car_id: UUID,
+    ):
+        self.car_repository.get_car_by_id(car_id)
+
+        policy = self.policy_repository.get_active_policy(car_id)
+
+        if policy is None:
+            raise PolicyNotFoundError()
+
+        return policy

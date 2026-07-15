@@ -8,8 +8,9 @@ from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from app.exceptions.policy_exceptions import PolicyValidationError
 from app.utils.date_validator import DateValidator
 
-_PROVIDER_PATTERN = re.compile(r"^(?=.{1,255}$)[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$")
-
+_PROVIDER_PATTERN = re.compile(
+    r"^(?=.{1,150}$)[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$"
+)
 class InsuranceValidityResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -43,7 +44,10 @@ class PolicyCreate(BaseModel):
             raise PolicyValidationError(
                 "Paid amount must be greater than 0"
             )
-
+        if amount > 1000000:
+            raise PolicyValidationError(
+                "Paid amount must be at most 1000000"
+    )
         return amount
 
     @model_validator(mode="after")
@@ -87,7 +91,7 @@ class PolicyResponse(BaseModel):
     end_date: date
     paid_amount: Decimal
     car_id: UUID
-    status: str
+    status: str | None = None
 
 class InsuranceValidityQuery(BaseModel):
     date: date

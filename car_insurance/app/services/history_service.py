@@ -5,7 +5,6 @@ from app.repositories.car_repository.base import CarRepository
 from app.repositories.policy_repository.base import PolicyRepository
 from app.repositories.claim_repository.base import ClaimRepository
 
-
 class HistoryService:
 
     def __init__(

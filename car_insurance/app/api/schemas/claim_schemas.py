@@ -3,7 +3,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from app.utils.date_validator import DateValidator
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from app.exceptions.claim_exceptions import ClaimValidationError
 
@@ -41,19 +41,17 @@ class ClaimCreate(BaseModel):
 
         return value
 
-    @model_validator(mode="after")
-    def validate_dates(self) -> "ClaimCreate":
-
-        DateValidator.ensure_date_year_between(
-            self.claim_date,
+    @field_validator("claim_date")
+    @classmethod
+    def validate_claim_date(cls, value: date) -> date:
+        return DateValidator.ensure_date_year_between(
+            value,
             DateValidator.MIN_YEAR,
             DateValidator.MAX_POLICY_YEAR,
             ClaimValidationError(
                 "Claim date year must be between 1900 and 2100"
             ),
         )
-
-        return self
 
 
 class ClaimResponse(BaseModel):
